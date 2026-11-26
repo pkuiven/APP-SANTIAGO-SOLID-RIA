@@ -436,17 +436,12 @@ textarea {
 }
 
 .custom-marker {
-  display: grid;
-  place-items: center;
-  width: 33px;
-  height: 33px;
+  width: 16px;
+  height: 16px;
   border: 3px solid white;
-  border-radius: 50% 50% 50% 0;
-  background: var(--red);
-  color: white;
-  font-weight: 900;
-  transform: rotate(-45deg);
-  box-shadow: 0 2px 8px #0004;
+  border-radius: 50%;
+  background: #e53945;
+  box-shadow: 0 1px 7px #0006;
 }
 
 .leaflet-popup-content-wrapper {
