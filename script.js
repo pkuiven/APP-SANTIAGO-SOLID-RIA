@@ -192,37 +192,61 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // LOCALIZAR O ENDEREÇO DO PEDIDO EM SANTIAGO/RS
   async function geocodeRequestAddress(street, houseNumber, neighborhood) {
-    const query = [houseNumber, street, neighborhood, "Santiago", "Rio Grande do Sul", "Brasil"]
-      .filter(Boolean).join(", ");
-    const endpoint = "https://photon.komoot.io/api/?q=" + encodeURIComponent(query) + "&limit=8&lat=-29.190&lon=-54.866";
+    const bounds = L.latLngBounds([-29.235, -54.920], [-29.150, -54.810]);
+    const normalize = value => String(value || "")
+      .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+      .toLowerCase().replace(/^(rua|r\.|avenida|av\.|travessa|tv\.)\\s+/i, "")
+      .replace(/[^a-z0-9]/g, "");
+
+    // Consultas mais amplas primeiro: alguns mapas não cadastram o número do imóvel.
+    const queries = [
+      [street, neighborhood, "Santiago", "RS", "Brasil"].filter(Boolean).join(", "),
+      [houseNumber, street, "Santiago", "RS", "Brasil"].filter(Boolean).join(", "),
+      [street, "Santiago", "Rio Grande do Sul", "Brasil"].filter(Boolean).join(", ")
+    ];
 
     try {
-      const response = await fetch(endpoint, { headers: { "Accept": "application/json" } });
-      if (!response.ok) throw new Error("Serviço de localização indisponível.");
-      const data = await response.json();
-      const bounds = L.latLngBounds([-29.235, -54.920], [-29.150, -54.810]);
-      const candidates = (data.features || []).filter(feature => {
+      let features = [];
+      for (const query of queries) {
+        const endpoint = "https://photon.komoot.io/api/?q=" +
+          encodeURIComponent(query) + "&limit=15&lat=-29.190&lon=-54.866";
+        const response = await fetch(endpoint, { headers: { "Accept": "application/json" } });
+        if (!response.ok) throw new Error("Serviço de localização indisponível.");
+        const data = await response.json();
+        features = features.concat(data.features || []);
+        if (features.length) break;
+      }
+
+      const streetKey = normalize(street);
+      const numberKey = normalize(houseNumber);
+      const candidates = features.filter(feature => {
         const coordinates = feature.geometry && feature.geometry.coordinates;
         if (!coordinates || coordinates.length < 2) return false;
         const [longitude, latitude] = coordinates;
+        return Number.isFinite(latitude) && Number.isFinite(longitude) &&
+          bounds.contains([latitude, longitude]);
+      }).map(feature => {
         const props = feature.properties || {};
-        const city = String(props.city || props.name || "").toLowerCase();
-        const state = String(props.state || "").toLowerCase();
-        return bounds.contains([latitude, longitude]) &&
-          (city.includes("santiago") || state.includes("rio grande do sul"));
+        const resultStreet = normalize(props.street || props.name || "");
+        const resultNumber = normalize(props.housenumber || "");
+        const streetMatches = resultStreet && (
+          resultStreet.includes(streetKey) || streetKey.includes(resultStreet)
+        );
+        const numberMatches = resultNumber && resultNumber === numberKey;
+        return { feature, streetMatches, numberMatches, hasNumber: Boolean(resultNumber) };
       });
 
-      // Prioriza o resultado que realmente corresponde ao número informado.
-      const normalizedNumber = String(houseNumber).trim().toLowerCase();
-      const exact = candidates.find(feature =>
-        String(feature.properties?.housenumber || "").trim().toLowerCase() === normalizedNumber &&
-        String(feature.properties?.street || "").toLowerCase().includes(street.toLowerCase())
-      );
+      // Primeiro tenta o número exato; depois aceita um ponto da mesma rua,
+      // deixando explícito que o mapa não confirmou o número do imóvel.
+      const selected = candidates.find(item => item.streetMatches && item.numberMatches) ||
+        candidates.find(item => item.streetMatches && !item.hasNumber);
 
-      if (!exact) return null;
+      if (!selected) return null;
+      const [longitude, latitude] = selected.feature.geometry.coordinates;
       return {
-        latitude: Number(exact.geometry.coordinates[1]),
-        longitude: Number(exact.geometry.coordinates[0])
+        latitude: Number(latitude),
+        longitude: Number(longitude),
+        precision: selected.numberMatches ? "exact" : "street"
       };
     } catch (error) {
       console.error("Erro ao localizar endereço:", error);
@@ -296,6 +320,7 @@ document.addEventListener("DOMContentLoaded", () => {
       // Coordenadas geocodificadas do endereço informado para posicionar o pedido no mapa.
       latitude: coordinates.latitude,
       longitude: coordinates.longitude,
+      locationPrecision: coordinates.precision,
       createdAt: new Date().toISOString()
     };
 
@@ -589,6 +614,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <strong>${escapeHTML(call.title)}</strong>
           <p>${escapeHTML((Array.isArray(call.category) ? call.category : [call.category]).filter(Boolean).join(", "))}</p>
           <p>${escapeHTML(call.location)}</p>
+          <small>${call.locationPrecision === "exact" ? "Número localizado" : "Ponto aproximado na rua; número não confirmado no mapa"}</small>
           <p>Status: ${getStatus(call.status).label}</p>
         </div>
       `);
