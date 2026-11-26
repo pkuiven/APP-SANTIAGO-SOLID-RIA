@@ -598,9 +598,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const markerIcon = L.divIcon({
         className: "custom-marker-wrap",
-        html: `<div class="custom-marker">${index + 1}</div>`,
-        iconSize: [33, 33],
-        iconAnchor: [16, 33]
+        html: '<div class="custom-marker" aria-label="Localização do pedido"></div>',
+        iconSize: [18, 18],
+        iconAnchor: [9, 9]
       });
 
       const marker = L.marker(
