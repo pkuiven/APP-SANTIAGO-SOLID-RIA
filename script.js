@@ -84,6 +84,7 @@ document.addEventListener("DOMContentLoaded", () => {
     updateStats();
 
     initializeMap();
+    migrateCallsWithoutCoordinates();
 
     setTimeout(() => {
       if (map) map.invalidateSize();
@@ -250,6 +251,40 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (error) {
       console.error("Erro ao localizar endereço:", error);
       throw new Error("Não foi possível consultar o mapa agora. Tente novamente em instantes.");
+    }
+  }
+
+  // Recupera a localização de pedidos antigos que já tenham endereço completo salvo.
+  async function migrateCallsWithoutCoordinates() {
+    let changed = false;
+
+    for (const call of calls) {
+      const latitude = Number(call.latitude ?? call.lat);
+      const longitude = Number(call.longitude ?? call.lng);
+      if (Number.isFinite(latitude) && Number.isFinite(longitude)) continue;
+
+      const street = call.street || call.addressStreet;
+      const houseNumber = call.houseNumber || call.number;
+      const neighborhood = call.neighborhood || call.location;
+
+      // Não inventa um ponto quando o registro antigo só guarda o nome do bairro.
+      if (!street || !houseNumber || !neighborhood) continue;
+
+      try {
+        const coordinates = await geocodeRequestAddress(street, houseNumber, neighborhood);
+        if (!coordinates) continue;
+        call.latitude = coordinates.latitude;
+        call.longitude = coordinates.longitude;
+        call.locationPrecision = coordinates.precision;
+        changed = true;
+      } catch (error) {
+        console.warn("Não foi possível recuperar a localização de um pedido antigo:", call.id, error);
+      }
+    }
+
+    if (changed) {
+      saveData();
+      updateMap();
     }
   }
 
@@ -587,25 +622,30 @@ document.addEventListener("DOMContentLoaded", () => {
     markers.forEach(marker => map.removeLayer(marker));
     markers = [];
 
-    // Exibe somente pedidos com coordenadas dentro da área urbana de Santiago.
+    // Aceita coordenadas numéricas ou armazenadas como texto e ignora valores inválidos.
     const santiagoBounds = map.getMaxBounds();
-    const locatedCalls = calls.filter(call => {
-      if (call.latitude === null || call.longitude === null) return false;
-      return santiagoBounds.contains([Number(call.latitude), Number(call.longitude)]);
-    });
+    const locatedCalls = calls.map(call => ({
+      call,
+      latitude: Number(call.latitude ?? call.lat),
+      longitude: Number(call.longitude ?? call.lng)
+    })).filter(item =>
+      Number.isFinite(item.latitude) &&
+      Number.isFinite(item.longitude) &&
+      santiagoBounds.contains([item.latitude, item.longitude])
+    );
 
-    locatedCalls.forEach((call, index) => {
+    locatedCalls.forEach(({ call, latitude, longitude }) => {
 
       const markerIcon = L.divIcon({
         className: "custom-marker-wrap",
-        html: '<div class="custom-marker" aria-label="Localização do pedido"></div>',
-        iconSize: [18, 18],
-        iconAnchor: [9, 9]
+        html: '<span class="custom-marker" role="img" aria-label="Localização do pedido"></span>',
+        iconSize: [24, 24],
+        iconAnchor: [12, 12]
       });
 
       const marker = L.marker(
-        [call.latitude, call.longitude],
-        { icon: markerIcon }
+        [latitude, longitude],
+        { icon: markerIcon, keyboard: true, title: call.title, zIndexOffset: 1000 }
       ).addTo(map);
 
       marker.bindPopup(`
