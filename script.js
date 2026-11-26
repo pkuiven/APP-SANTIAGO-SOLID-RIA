@@ -190,8 +190,48 @@ document.addEventListener("DOMContentLoaded", () => {
     showRegister();
   });
 
+  // LOCALIZAR O ENDEREÇO DO PEDIDO EM SANTIAGO/RS
+  async function geocodeRequestAddress(street, houseNumber, neighborhood) {
+    const query = [houseNumber, street, neighborhood, "Santiago", "Rio Grande do Sul", "Brasil"]
+      .filter(Boolean).join(", ");
+    const endpoint = "https://photon.komoot.io/api/?q=" + encodeURIComponent(query) + "&limit=8&lat=-29.190&lon=-54.866";
+
+    try {
+      const response = await fetch(endpoint, { headers: { "Accept": "application/json" } });
+      if (!response.ok) throw new Error("Serviço de localização indisponível.");
+      const data = await response.json();
+      const bounds = L.latLngBounds([-29.235, -54.920], [-29.150, -54.810]);
+      const candidates = (data.features || []).filter(feature => {
+        const coordinates = feature.geometry && feature.geometry.coordinates;
+        if (!coordinates || coordinates.length < 2) return false;
+        const [longitude, latitude] = coordinates;
+        const props = feature.properties || {};
+        const city = String(props.city || props.name || "").toLowerCase();
+        const state = String(props.state || "").toLowerCase();
+        return bounds.contains([latitude, longitude]) &&
+          (city.includes("santiago") || state.includes("rio grande do sul"));
+      });
+
+      // Prioriza o resultado que realmente corresponde ao número informado.
+      const normalizedNumber = String(houseNumber).trim().toLowerCase();
+      const exact = candidates.find(feature =>
+        String(feature.properties?.housenumber || "").trim().toLowerCase() === normalizedNumber &&
+        String(feature.properties?.street || "").toLowerCase().includes(street.toLowerCase())
+      );
+
+      if (!exact) return null;
+      return {
+        latitude: Number(exact.geometry.coordinates[1]),
+        longitude: Number(exact.geometry.coordinates[0])
+      };
+    } catch (error) {
+      console.error("Erro ao localizar endereço:", error);
+      throw new Error("Não foi possível consultar o mapa agora. Tente novamente em instantes.");
+    }
+  }
+
   // CRIAR PEDIDO
-  callForm.addEventListener("submit", event => {
+  callForm.addEventListener("submit", async event => {
     event.preventDefault();
 
     const selectedCategories = [...document.querySelectorAll('input[name="callCategory"]:checked')]
@@ -199,6 +239,38 @@ document.addEventListener("DOMContentLoaded", () => {
     const street = document.getElementById("callStreet").value.trim();
     const houseNumber = document.getElementById("callHouseNumber").value.trim();
     const neighborhood = document.getElementById("callNeighborhood").value.trim();
+
+    if (!street || !houseNumber || !neighborhood) {
+      alert("Informe rua, número e bairro para localizar o pedido no mapa.");
+      return;
+    }
+
+    const submitButton = callForm.querySelector('button[type="submit"]');
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = "Localizando endereço...";
+    }
+
+    let coordinates;
+    try {
+      coordinates = await geocodeRequestAddress(street, houseNumber, neighborhood);
+    } catch (error) {
+      alert(error.message);
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent = "Publicar pedido";
+      }
+      return;
+    }
+
+    if (!coordinates) {
+      alert("Não encontrei esse endereço com precisão no mapa de Santiago/RS. Confira a rua, o número e o bairro. O pedido não foi publicado para evitar marcar um local incorreto.");
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent = "Publicar pedido";
+      }
+      return;
+    }
 
     const newCall = {
       id: Date.now().toString(),
@@ -214,9 +286,9 @@ document.addEventListener("DOMContentLoaded", () => {
       authorId: user.id,
       status: "open",
       acceptedBy: null,
-      // Não coletamos GPS automaticamente para evitar publicar a localização exata da residência.
-      latitude: null,
-      longitude: null,
+      // Coordenadas geocodificadas do endereço informado para posicionar o pedido no mapa.
+      latitude: coordinates.latitude,
+      longitude: coordinates.longitude,
       createdAt: new Date().toISOString()
     };
 
@@ -229,6 +301,10 @@ document.addEventListener("DOMContentLoaded", () => {
     calls.unshift(newCall);
     saveData();
     callForm.reset();
+    if (submitButton) {
+      submitButton.disabled = false;
+      submitButton.textContent = "Publicar pedido";
+    }
     renderCalls();
     updateStats();
     updateMap();
@@ -509,7 +585,7 @@ document.addEventListener("DOMContentLoaded", () => {
       marker.bindPopup(`
         <div class="popup-content">
           <strong>${escapeHTML(call.title)}</strong>
-          <p>${escapeHTML(call.category)}</p>
+          <p>${escapeHTML((Array.isArray(call.category) ? call.category : [call.category]).filter(Boolean).join(", "))}</p>
           <p>${escapeHTML(call.location)}</p>
           <p>Status: ${getStatus(call.status).label}</p>
         </div>
