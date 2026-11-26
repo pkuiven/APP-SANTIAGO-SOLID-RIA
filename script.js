@@ -194,8 +194,8 @@ document.addEventListener("DOMContentLoaded", () => {
   async function geocodeRequestAddress(street, houseNumber, neighborhood) {
     const bounds = L.latLngBounds([-29.235, -54.920], [-29.150, -54.810]);
     const normalize = value => String(value || "")
-      .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
-      .toLowerCase().replace(/^(rua|r\.|avenida|av\.|travessa|tv\.)\\s+/i, "")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase().replace(/^(rua|r\.|avenida|av\.|travessa|tv\.)\s+/i, "")
       .replace(/[^a-z0-9]/g, "");
 
     // Consultas mais amplas primeiro: alguns mapas não cadastram o número do imóvel.
