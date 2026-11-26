@@ -455,7 +455,19 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    map = L.map("map").setView([-14.235, -51.9253], 4);
+    // Limites aproximados da área urbana de Santiago/RS.
+    // O mapa inicia na cidade e não permite navegar para outras regiões.
+    const santiagoBounds = L.latLngBounds(
+      [-29.235, -54.920],
+      [-29.150, -54.810]
+    );
+
+    map = L.map("map", {
+      minZoom: 12,
+      maxZoom: 19,
+      maxBounds: santiagoBounds,
+      maxBoundsViscosity: 1
+    }).setView([-29.190, -54.866], 13);
 
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -473,11 +485,11 @@ document.addEventListener("DOMContentLoaded", () => {
     markers.forEach(marker => map.removeLayer(marker));
     markers = [];
 
+    // Exibe somente pedidos com coordenadas dentro da área urbana de Santiago.
+    const santiagoBounds = map.getMaxBounds();
     const locatedCalls = calls.filter(call => {
-      return (
-        call.latitude !== null &&
-        call.longitude !== null
-      );
+      if (call.latitude === null || call.longitude === null) return false;
+      return santiagoBounds.contains([Number(call.latitude), Number(call.longitude)]);
     });
 
     locatedCalls.forEach((call, index) => {
@@ -506,13 +518,7 @@ document.addEventListener("DOMContentLoaded", () => {
       markers.push(marker);
     });
 
-    if (markers.length > 0) {
-      const group = L.featureGroup(markers);
-      map.fitBounds(group.getBounds(), {
-        padding: [40, 40],
-        maxZoom: 14
-      });
-    }
+    // Mantém o enquadramento fixo em Santiago, sem afastar o mapa para outros municípios.
   }
 
   // LIMPAR DADOS
