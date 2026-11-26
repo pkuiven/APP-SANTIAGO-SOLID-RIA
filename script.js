@@ -75,6 +75,11 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("welcomeName").textContent =
       user.name.split(" ")[0];
 
+    const welcomeAvatar = document.getElementById("welcomeAvatar");
+    welcomeAvatar.innerHTML = user.photo
+      ? `<img src="${user.photo}" alt="Foto de perfil de ${escapeHTML(user.name)}">`
+      : '<i data-lucide="user-round"></i>';
+
     renderCalls();
     updateStats();
 
@@ -85,6 +90,65 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 200);
   }
 
+  // FOTO DE PERFIL: REDUZ A IMAGEM ANTES DE SALVAR NO NAVEGADOR
+  let profilePhotoData = null;
+
+  function compressImage(file) {
+    return new Promise((resolve, reject) => {
+      if (!file || !file.type.startsWith("image/")) {
+        reject(new Error("Selecione um arquivo de imagem válido."));
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const image = new Image();
+        image.onload = () => {
+          const maxSize = 320;
+          const scale = Math.min(1, maxSize / Math.max(image.width, image.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(image.width * scale));
+          canvas.height = Math.max(1, Math.round(image.height * scale));
+          const context = canvas.getContext("2d");
+          context.drawImage(image, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/jpeg", 0.72));
+        };
+        image.onerror = () => reject(new Error("Não foi possível abrir essa imagem."));
+        image.src = reader.result;
+      };
+      reader.onerror = () => reject(new Error("Não foi possível ler o arquivo."));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  const photoInput = document.getElementById("userPhoto");
+  const photoPreview = document.getElementById("photoPreview");
+
+  photoInput.addEventListener("change", async () => {
+    const file = photoInput.files[0];
+    if (!file) {
+      profilePhotoData = null;
+      photoPreview.innerHTML = '<i data-lucide="user-round"></i>';
+      refreshIcons();
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert("A imagem deve ter no máximo 5 MB.");
+      photoInput.value = "";
+      return;
+    }
+
+    try {
+      profilePhotoData = await compressImage(file);
+      photoPreview.innerHTML = `<img src="${profilePhotoData}" alt="Prévia da foto de perfil">`;
+    } catch (error) {
+      alert(error.message);
+      photoInput.value = "";
+      profilePhotoData = null;
+    }
+  });
+
   // CADASTRO DO USUÁRIO
   registerForm.addEventListener("submit", event => {
     event.preventDefault();
@@ -94,7 +158,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const neighborhood = document.getElementById("userNeighborhood").value.trim();
 
     if (!name || !email || !neighborhood) {
-      alert("Preencha todos os campos.");
+      alert("Preencha todos os campos obrigatórios.");
       return;
     }
 
@@ -102,10 +166,16 @@ document.addEventListener("DOMContentLoaded", () => {
       id: Date.now().toString(),
       name,
       email,
-      neighborhood
+      neighborhood,
+      photo: profilePhotoData
     };
 
-    localStorage.setItem("conectaUser", JSON.stringify(user));
+    try {
+      localStorage.setItem("conectaUser", JSON.stringify(user));
+    } catch (error) {
+      alert("Não foi possível salvar os dados. Tente escolher uma foto menor.");
+      return;
+    }
 
     showDashboard();
   });
@@ -124,69 +194,45 @@ document.addEventListener("DOMContentLoaded", () => {
   callForm.addEventListener("submit", event => {
     event.preventDefault();
 
+    const selectedCategories = [...document.querySelectorAll('input[name="callCategory"]:checked')]
+      .map(input => input.value);
+    const street = document.getElementById("callStreet").value.trim();
+    const houseNumber = document.getElementById("callHouseNumber").value.trim();
+    const neighborhood = document.getElementById("callNeighborhood").value.trim();
+
     const newCall = {
       id: Date.now().toString(),
       title: document.getElementById("callTitle").value.trim(),
-      category: document.getElementById("callCategory").value,
+      category: selectedCategories,
       description: document.getElementById("callDescription").value.trim(),
-      location: document.getElementById("callLocation").value.trim(),
-
+      // Endereço completo é armazenado localmente, mas não aparece nos cartões públicos.
+      street,
+      houseNumber,
+      neighborhood,
+      location: neighborhood,
       author: user.name,
       authorId: user.id,
-
       status: "open",
       acceptedBy: null,
-
+      // Não coletamos GPS automaticamente para evitar publicar a localização exata da residência.
       latitude: null,
       longitude: null,
-
       createdAt: new Date().toISOString()
     };
 
-    if (
-      !newCall.title ||
-      !newCall.category ||
-      !newCall.description ||
-      !newCall.location
-    ) {
-      alert("Preencha todos os campos do pedido.");
+    if (!newCall.title || !newCall.category.length || !newCall.description ||
+        !newCall.street || !newCall.houseNumber || !newCall.neighborhood) {
+      alert("Preencha os campos obrigatórios e selecione pelo menos uma opção.");
       return;
     }
 
-    // TENTA OBTER A LOCALIZAÇÃO
-    function finishCreation() {
-      calls.unshift(newCall);
-
-      saveData();
-      callForm.reset();
-
-      renderCalls();
-      updateStats();
-      updateMap();
-
-      alert("Pedido publicado com sucesso!");
-    }
-
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        position => {
-          newCall.latitude = position.coords.latitude;
-          newCall.longitude = position.coords.longitude;
-
-          finishCreation();
-        },
-        () => {
-          // O PEDIDO TAMBÉM PODE SER CRIADO SEM GPS
-          finishCreation();
-        },
-        {
-          enableHighAccuracy: true,
-          timeout: 8000
-        }
-      );
-    } else {
-      finishCreation();
-    }
+    calls.unshift(newCall);
+    saveData();
+    callForm.reset();
+    renderCalls();
+    updateStats();
+    updateMap();
+    alert("Pedido publicado com sucesso!");
   });
 
   // ATUALIZAR ESTATÍSTICAS
@@ -309,8 +355,8 @@ document.addEventListener("DOMContentLoaded", () => {
         <article class="call-card">
 
           <div class="call-card-top">
-            <span class="category-tag">
-              ${escapeHTML(call.category)}
+            <span class="category-tags">
+              ${(Array.isArray(call.category) ? call.category : [call.category]).map(category => `<span class="category-tag">${escapeHTML(category)}</span>`).join("")}
             </span>
 
             <span class="status ${status.class}">
@@ -327,7 +373,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <div class="call-meta">
             <span>
               <i data-lucide="map-pin"></i>
-              ${escapeHTML(call.location)}
+              ${escapeHTML(call.neighborhood || call.location || "Bairro não informado")}
             </span>
 
             <span>
