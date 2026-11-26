@@ -214,7 +214,6 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!response.ok) throw new Error("Serviço de localização indisponível.");
         const data = await response.json();
         features = features.concat(data.features || []);
-        if (features.length) break;
       }
 
       const streetKey = normalize(street);
