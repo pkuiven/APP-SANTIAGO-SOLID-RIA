@@ -3,143 +3,215 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#087f5b">
-  <title>Santiago Solidária</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#183b56">
+
+  <title>Conecta+ | Rede de Ajuda</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-  <script src="https://unpkg.com/lucide@latest" defer></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
 </head>
+
 <body>
 
-<header class="topbar">
-  <a class="brand" href="#">
-    <span class="brand-icon"><i data-lucide="hand-heart"></i></span>
-    <span>
-      <strong>Santiago Solidária</strong>
-      <small>Juntos fazemos a diferença</small>
-    </span>
-  </a>
-  <button class="notification" aria-label="Notificações">
-    <i data-lucide="bell"></i>
-  </button>
-</header>
-
-<main class="container">
-
-  <section class="hero">
-    <div>
-      <span class="eyebrow">NOSSA COMUNIDADE</span>
-      <h1>Solidariedade que transforma vidas.</h1>
-      <p>Conecte-se com pessoas que precisam de ajuda ou que querem ajudar.</p>
-      <a href="#publicar" class="hero-button">
-        <i data-lucide="plus-circle"></i> Fazer um chamado
-      </a>
-    </div>
-    <div class="hero-art">
-      <i data-lucide="heart-handshake"></i>
-    </div>
-  </section>
-
-  <section class="stats">
-    <article class="stat-card">
-      <i data-lucide="clipboard-list"></i>
-      <strong id="totalCalls">0</strong>
-      <span>Chamados</span>
-    </article>
-    <article class="stat-card">
-      <i data-lucide="check-circle-2"></i>
-      <strong id="completedCalls">0</strong>
-      <span>Concluídos</span>
-    </article>
-    <article class="stat-card">
-      <i data-lucide="hand-heart"></i>
-      <strong id="openCalls">0</strong>
-      <span>Em aberto</span>
-    </article>
-  </section>
-
-  <section class="panel" id="publicar">
-    <div class="section-title">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <i data-lucide="heart-handshake"></i>
+      </div>
       <div>
-        <h2>Publicar chamado</h2>
-        <p>Conte para a comunidade como podemos ajudar.</p>
+        <h1>Conecta<span>+</span></h1>
+        <p>Uma rede de ajuda para todos</p>
       </div>
-      <i data-lucide="message-circle-heart"></i>
     </div>
 
-    <form id="callForm">
-      <div class="field">
-        <label for="name">Seu nome</label>
-        <input id="name" placeholder="Digite seu nome" required maxlength="60">
+    <div class="header-status">
+      <span class="online-dot"></span>
+      Comunidade conectada
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- CADASTRO -->
+    <section id="registerSection" class="panel register-panel">
+      <div class="register-icon">
+        <i data-lucide="users"></i>
       </div>
 
-      <div class="field">
-        <label for="category">Categoria</label>
-        <select id="category" required>
-          <option value="">Escolha uma categoria</option>
-          <option>Alimentos</option>
-          <option>Roupas</option>
-          <option>Transporte</option>
-          <option>Serviços</option>
-          <option>Doações</option>
-          <option>Outros</option>
-        </select>
+      <div class="section-heading">
+        <span class="eyebrow">SEJA BEM-VINDO</span>
+        <h2>Faça parte dessa rede!</h2>
+        <p>Conecte-se com pessoas e ajude a transformar a sua comunidade.</p>
       </div>
 
-      <div class="field">
-        <label for="description">Descrição</label>
-        <textarea id="description" placeholder="Descreva o que está precisando..." required maxlength="500"></textarea>
+      <form id="registerForm">
+        <label for="userName">Seu nome</label>
+        <input type="text" id="userName" placeholder="Digite seu nome completo" required>
+
+        <label for="userEmail">E-mail</label>
+        <input type="email" id="userEmail" placeholder="seuemail@exemplo.com" required>
+
+        <label for="userNeighborhood">Bairro ou região</label>
+        <input type="text" id="userNeighborhood" placeholder="Ex: Centro" required>
+
+        <p class="privacy-note">
+          Seus dados ficam salvos somente neste navegador nesta versão demonstrativa.
+        </p>
+
+        <button type="submit" class="primary-btn">
+          Entrar na comunidade
+          <i data-lucide="arrow-right"></i>
+        </button>
+      </form>
+    </section>
+
+    <!-- PAINEL PRINCIPAL -->
+    <section id="dashboard" class="hidden">
+
+      <div class="welcome-row">
+        <div>
+          <span class="eyebrow">PAINEL DA COMUNIDADE</span>
+          <h2>Olá, <span id="welcomeName">Visitante</span>!</h2>
+          <p>Pequenas atitudes fazem grandes diferenças.</p>
+        </div>
+
+        <button class="small-btn" id="logoutBtn">
+          <i data-lucide="log-out"></i>
+          Sair
+        </button>
       </div>
 
-      <div class="field">
-        <label for="location">Local de referência</label>
-        <input id="location" placeholder="Ex.: Praça central" required maxlength="120">
-      </div>
+      <!-- ESTATÍSTICAS -->
+      <section class="stats">
+        <article class="stat-card">
+          <div class="stat-icon blue">
+            <i data-lucide="clipboard-list"></i>
+          </div>
+          <span>Total de pedidos</span>
+          <strong class="stat-number" id="totalCalls">0</strong>
+          <small>Pedidos cadastrados</small>
+        </article>
 
-      <button type="submit" class="main-button">
-        <i data-lucide="send"></i> Publicar chamado
+        <article class="stat-card">
+          <div class="stat-icon green">
+            <i data-lucide="check-circle-2"></i>
+          </div>
+          <span>Ajuda concluída</span>
+          <strong class="stat-number" id="completedCalls">0</strong>
+          <small>Pedidos finalizados</small>
+        </article>
+      </section>
+
+      <!-- NOVO PEDIDO -->
+      <section class="panel new-call-panel">
+        <div class="new-call-info">
+          <span class="eyebrow">FAÇA A DIFERENÇA</span>
+          <h3>Precisa de uma mãozinha?</h3>
+          <p>
+            Cadastre um pedido de ajuda ou compartilhe uma necessidade
+            da sua comunidade.
+          </p>
+
+          <div class="info-tip">
+            <i data-lucide="lightbulb"></i>
+            <span>Uma comunidade unida é uma comunidade mais forte.</span>
+          </div>
+        </div>
+
+        <form id="callForm" class="call-form">
+
+          <label for="callTitle">Título do pedido</label>
+          <input type="text" id="callTitle" placeholder="Ex: Preciso de ajuda com compras" required>
+
+          <label for="callCategory">Categoria</label>
+          <select id="callCategory" required>
+            <option value="">Selecione uma categoria</option>
+            <option value="Alimentação">Alimentação</option>
+            <option value="Saúde">Saúde</option>
+            <option value="Educação">Educação</option>
+            <option value="Transporte">Transporte</option>
+            <option value="Doações">Doações</option>
+            <option value="Serviços">Serviços</option>
+            <option value="Outros">Outros</option>
+          </select>
+
+          <label for="callDescription">Descrição</label>
+          <textarea id="callDescription" rows="3" placeholder="Conte um pouco mais sobre sua necessidade..." required></textarea>
+
+          <label for="callLocation">Localização ou bairro</label>
+          <input type="text" id="callLocation" placeholder="Ex: Bairro Centro" required>
+
+          <button type="submit" class="primary-btn">
+            <i data-lucide="plus-circle"></i>
+            Publicar pedido
+          </button>
+        </form>
+      </section>
+
+      <!-- MAPA -->
+      <section class="map-section">
+        <div class="section-title">
+          <div>
+            <span class="eyebrow">LOCALIZAÇÃO</span>
+            <h3>Mapa da comunidade</h3>
+          </div>
+
+          <span class="map-key">
+            <span class="map-dot"></span>
+            Pedidos com localização
+          </span>
+        </div>
+
+        <p class="map-hint">
+          Visualize no mapa os pedidos que possuem coordenadas cadastradas.
+        </p>
+
+        <div id="map"></div>
+      </section>
+
+      <!-- LISTAGEM -->
+      <section class="list-section">
+        <div class="section-title">
+          <div>
+            <span class="eyebrow">CONEXÃO E SOLIDARIEDADE</span>
+            <h3>Pedidos da comunidade</h3>
+          </div>
+
+          <select id="statusFilter">
+            <option value="all">Todos</option>
+            <option value="open">Abertos</option>
+            <option value="accepted">Em andamento</option>
+            <option value="done">Concluídos</option>
+          </select>
+        </div>
+
+        <div id="callsList" class="calls-list"></div>
+      </section>
+
+      <button id="clearDataBtn" class="text-btn">
+        Limpar dados deste navegador
       </button>
-    </form>
-  </section>
 
-  <section class="panel">
-    <div class="section-title">
-      <div>
-        <h2>Chamados da comunidade</h2>
-        <p>Veja onde sua ajuda pode fazer a diferença.</p>
-      </div>
-      <i data-lucide="users"></i>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-brand">
+      <i data-lucide="heart-handshake"></i>
+      <strong>Conecta+</strong>
     </div>
+    <p>Conectando pessoas, compartilhando solidariedade.</p>
+    <small>© 2026 Conecta+ · Projeto demonstrativo</small>
+  </footer>
 
-    <div class="filters">
-      <button class="filter active" data-filter="Todos">Todos</button>
-      <button class="filter" data-filter="Aberto">Abertos</button>
-      <button class="filter" data-filter="Concluído">Concluídos</button>
-    </div>
-
-    <div id="callsList" class="calls-list"></div>
-  </section>
-
-  <section class="safety">
-    <i data-lucide="shield-check"></i>
-    <div>
-      <strong>Ajude com segurança</strong>
-      <p>Prefira encontros em locais públicos e não compartilhe dados pessoais desnecessários.</p>
-    </div>
-  </section>
-
-</main>
-
-<footer>
-  <i data-lucide="heart-handshake"></i>
-  <p>Santiago Solidária · Feito para conectar pessoas.</p>
-</footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="script.js"></script>
 
 </body>
 </html>
