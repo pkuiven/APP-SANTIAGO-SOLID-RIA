@@ -246,6 +246,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const submitButton = callForm.querySelector('button[type="submit"]');
+    const submitButtonLabel = submitButton ? submitButton.innerHTML : "";
     if (submitButton) {
       submitButton.disabled = true;
       submitButton.textContent = "Localizando endereço...";
@@ -258,7 +259,8 @@ document.addEventListener("DOMContentLoaded", () => {
       alert(error.message);
       if (submitButton) {
         submitButton.disabled = false;
-        submitButton.textContent = "Publicar pedido";
+        submitButton.innerHTML = submitButtonLabel;
+        refreshIcons();
       }
       return;
     }
@@ -267,7 +269,8 @@ document.addEventListener("DOMContentLoaded", () => {
       alert("Não encontrei esse endereço com precisão no mapa de Santiago/RS. Confira a rua, o número e o bairro. O pedido não foi publicado para evitar marcar um local incorreto.");
       if (submitButton) {
         submitButton.disabled = false;
-        submitButton.textContent = "Publicar pedido";
+        submitButton.innerHTML = submitButtonLabel;
+        refreshIcons();
       }
       return;
     }
@@ -303,7 +306,8 @@ document.addEventListener("DOMContentLoaded", () => {
     callForm.reset();
     if (submitButton) {
       submitButton.disabled = false;
-      submitButton.textContent = "Publicar pedido";
+      submitButton.innerHTML = submitButtonLabel;
+      refreshIcons();
     }
     renderCalls();
     updateStats();
