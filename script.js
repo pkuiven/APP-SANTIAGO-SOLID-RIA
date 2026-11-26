@@ -240,8 +240,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const houseNumber = document.getElementById("callHouseNumber").value.trim();
     const neighborhood = document.getElementById("callNeighborhood").value.trim();
 
-    if (!street || !houseNumber || !neighborhood) {
-      alert("Informe rua, número e bairro para localizar o pedido no mapa.");
+    const title = document.getElementById("callTitle").value.trim();
+    const description = document.getElementById("callDescription").value.trim();
+
+    if (!title || !selectedCategories.length || !description ||
+        !street || !houseNumber || !neighborhood) {
+      alert("Preencha o título, a descrição, selecione uma categoria e informe rua, número e bairro.");
       return;
     }
 
@@ -277,9 +281,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const newCall = {
       id: Date.now().toString(),
-      title: document.getElementById("callTitle").value.trim(),
+      title,
       category: selectedCategories,
-      description: document.getElementById("callDescription").value.trim(),
+      description,
       // Endereço completo é armazenado localmente, mas não aparece nos cartões públicos.
       street,
       houseNumber,
@@ -294,12 +298,6 @@ document.addEventListener("DOMContentLoaded", () => {
       longitude: coordinates.longitude,
       createdAt: new Date().toISOString()
     };
-
-    if (!newCall.title || !newCall.category.length || !newCall.description ||
-        !newCall.street || !newCall.houseNumber || !newCall.neighborhood) {
-      alert("Preencha os campos obrigatórios e selecione pelo menos uma opção.");
-      return;
-    }
 
     calls.unshift(newCall);
     saveData();
