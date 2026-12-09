@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#12345a" />
+  <title>Santiago Solidária | Rede de apoio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#" data-page="home" aria-label="Santiago Solidária - início">
+      <span class="brand-mark"><i class="ph ph-hands-clapping"></i></span>
+      <span><strong>Santiago</strong><small> SOLIDÁRIA</small></span>
+    </a>
+    <button class="mobile-menu" id="mobileMenu" aria-label="Abrir menu"><i class="ph ph-list"></i></button>
+    <nav class="main-nav" id="mainNav">
+      <a href="#como-funciona" data-scroll="como-funciona">Como funciona</a>
+      <a href="#sobre" data-scroll="sobre">Sobre o projeto</a>
+      <button class="btn btn-quiet" data-page="login">Entrar</button>
+      <button class="btn btn-primary" data-page="register">Criar conta <i class="ph ph-arrow-up-right"></i></button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- LANDING PAGE -->
+    <section class="page active" id="page-home">
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="live-dot"></span> UMA REDE DE APOIO PARA SANTIAGO, RS</div>
+          <h1>Quando a cidade precisa, <em>a gente se une.</em></h1>
+          <p class="hero-text">Uma plataforma para aproximar quem precisa de ajuda de quem pode ajudar. Registre uma necessidade, encontre apoio e acompanhe cada etapa.</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary btn-large" data-page="register">Preciso de ajuda <i class="ph ph-arrow-right"></i></button>
+            <button class="btn btn-outline btn-large" data-page="register">Quero ser voluntário</button>
+          </div>
+          <div class="hero-note"><i class="ph ph-shield-check"></i> Seus dados são usados para organizar o atendimento.</div>
+        </div>
+        <div class="hero-art">
+          <div class="hero-photo"></div>
+          <div class="floating-card floating-top"><span class="float-icon blue"><i class="ph ph-house-line"></i></span><span><b>Apoio perto de você</b><small>Pedidos organizados por localização</small></span></div>
+          <div class="floating-card floating-bottom"><span class="float-icon green"><i class="ph ph-heart"></i></span><span><b>Uma cidade mais forte</b><small>Comunidade ajudando comunidade</small></span></div>
+          <div class="hero-stamp"><i class="ph ph-hands-praying"></i><span>Juntos<br>por Santiago</span></div>
+        </div>
+      </section>
+
+      <section class="emergency-strip">
+        <div><span class="emergency-symbol"><i class="ph ph-warning-circle"></i></span><span><b>Emergência ou risco imediato?</b><small>Não espere por uma resposta da plataforma. Ligue para os serviços oficiais.</small></span></div>
+        <div class="emergency-links">
+          <a href="tel:193"><b>193</b><small>Bombeiros</small></a>
+          <a href="tel:192"><b>192</b><small>SAMU</small></a>
+          <a href="tel:190"><b>190</b><small>Polícia</small></a>
+          <a href="tel:199"><b>199</b><small>Defesa Civil*</small></a>
+        </div>
+      </section>
+
+      <section class="section how-section" id="como-funciona">
+        <div class="section-heading">
+          <span class="eyebrow">SIMPLES E DIRETO</span>
+          <h2>Ajuda que chega mais longe.</h2>
+          <p>O Santiago Solidária organiza os pedidos e facilita a conexão entre moradores e voluntários.</p>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card"><span class="step-number">01</span><div class="step-icon"><i class="ph ph-note-pencil"></i></div><h3>Registre o que aconteceu</h3><p>Informe o tipo de problema, conte o que aconteceu e marque o local no mapa.</p></article>
+          <article class="step-card"><span class="step-number">02</span><div class="step-icon"><i class="ph ph-users-three"></i></div><h3>Encontre uma rede de apoio</h3><p>Voluntários podem consultar os pedidos e verificar como ajudar.</p></article>
+          <article class="step-card"><span class="step-number">03</span><div class="step-icon"><i class="ph ph-check-circle"></i></div><h3>Acompanhe o andamento</h3><p>Veja as atualizações do atendimento até a conclusão da solicitação.</p></article>
+        </div>
+      </section>
+
+      <section class="section about-section" id="sobre">
+        <div class="about-illustration"><div class="about-icon"><i class="ph ph-hand-heart"></i></div><span class="about-orbit orbit-one"></span><span class="about-orbit orbit-two"></span></div>
+        <div class="about-copy"><span class="eyebrow">SOBRE O PROJETO</span><h2>Uma ferramenta feita para momentos difíceis.</h2><p>Chuvas de granizo, alagamentos, vendavais e outros desastres podem afetar casas, famílias e a rotina de uma cidade inteira. O Santiago Solidária nasce como uma proposta para centralizar pedidos de ajuda e facilitar a organização de quem deseja colaborar.</p><p>A plataforma é um projeto comunitário demonstrativo. Ela não substitui os serviços públicos de emergência nem garante atendimento imediato.</p><button class="btn btn-primary" data-page="register">Participar da rede <i class="ph ph-arrow-right"></i></button></div>
+      </section>
+    </section>
+
+    <!-- CADASTRO -->
+    <section class="page auth-page" id="page-register">
+      <div class="auth-aside">
+        <span class="brand brand-light"><span class="brand-mark"><i class="ph ph-hands-clapping"></i></span><span><strong>Santiago</strong><small> SOLIDÁRIA</small></span></span>
+        <div><span class="eyebrow light-eyebrow">FAÇA PARTE DA REDE</span><h2>Solidariedade começa com uma conexão.</h2><p>Crie sua conta para solicitar apoio ou se cadastrar como voluntário.</p></div>
+        <div class="aside-bottom"><i class="ph ph-map-pin"></i> Santiago — Rio Grande do Sul</div>
+      </div>
+      <div class="auth-content">
+        <button class="back-link" data-page="home"><i class="ph ph-arrow-left"></i> Voltar ao início</button>
+        <div class="form-wrap">
+          <span class="eyebrow">CADASTRO</span><h1>Crie sua conta</h1><p class="muted">Preencha seus dados para continuar.</p>
+          <form id="registerForm">
+            <label>Nome completo<input name="name" autocomplete="name" placeholder="Ex.: Maria da Silva" required minlength="3"></label>
+            <div class="form-row">
+              <label>Rua<input name="street" placeholder="Nome da rua" required></label>
+              <label>Número<input name="number" placeholder="Nº" required></label>
+            </div>
+            <label>Bairro<input name="neighborhood" placeholder="Seu bairro" required></label>
+            <label>Telefone <span class="optional">opcional</span><input name="phone" type="tel" placeholder="(55) 99999-9999"></label>
+            <label>Foto de perfil <span class="optional">opcional</span><input name="avatar" type="file" accept="image/*"></label>
+            <label>Senha<input name="password" type="password" placeholder="Crie uma senha (mínimo 6 caracteres)" required minlength="6"></label>
+            <label>Como deseja participar?
+              <select name="role" required><option value="morador">Preciso de ajuda / Sou morador</option><option value="voluntario">Quero ser voluntário</option><option value="ambos">Os dois</option></select>
+            </label>
+            <button class="btn btn-primary btn-full btn-large" type="submit">Criar minha conta <i class="ph ph-arrow-right"></i></button>
+          </form>
+          <p class="auth-switch">Já tem uma conta? <button class="text-button" data-page="login">Entrar</button></p>
+          <p class="privacy-note"><i class="ph ph-lock-key"></i> Demonstração local: não use senhas reais ou dados pessoais verdadeiros.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOGIN -->
+    <section class="page auth-page" id="page-login">
+      <div class="auth-aside">
+        <span class="brand brand-light"><span class="brand-mark"><i class="ph ph-hands-clapping"></i></span><span><strong>Santiago</strong><small> SOLIDÁRIA</small></span></span>
+        <div><span class="eyebrow light-eyebrow">BEM-VINDO DE VOLTA</span><h2>Uma comunidade fica mais forte quando se conecta.</h2><p>Acesse sua conta para acompanhar ou atender solicitações.</p></div>
+        <div class="aside-bottom"><i class="ph ph-map-pin"></i> Santiago — Rio Grande do Sul</div>
+      </div>
+      <div class="auth-content">
+        <button class="back-link" data-page="home"><i class="ph ph-arrow-left"></i> Voltar ao início</button>
+        <div class="form-wrap login-wrap">
+          <span class="eyebrow">ACESSO</span><h1>Entrar na plataforma</h1><p class="muted">Informe seu nome e senha cadastrados.</p>
+          <form id="loginForm">
+            <label>Nome completo<input name="name" placeholder="Seu nome" required></label>
+            <label>Senha<input name="password" type="password" placeholder="Sua senha" required></label>
+            <button class="btn btn-primary btn-full btn-large" type="submit">Entrar <i class="ph ph-arrow-right"></i></button>
+          </form>
+          <p class="auth-switch">Ainda não tem conta? <button class="text-button" data-page="register">Criar conta</button></p>
+          <p class="privacy-note"><i class="ph ph-info"></i> Projeto em modo de demonstração neste navegador.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAINEL -->
+    <section class="page dashboard-page" id="page-dashboard">
+      <aside class="sidebar">
+        <a class="brand" href="#" data-page="dashboard"><span class="brand-mark"><i class="ph ph-hands-clapping"></i></span><span><strong>Santiago</strong><small> SOLIDÁRIA</small></span></a>
+        <div class="side-label">MENU PRINCIPAL</div>
+        <button class="side-link selected" data-tab="overview"><i class="ph ph-squares-four"></i> Visão geral</button>
+        <button class="side-link" data-tab="new-request"><i class="ph ph-plus-circle"></i> Solicitar ajuda</button>
+        <button class="side-link" data-tab="requests"><i class="ph ph-clipboard-text"></i> Pedidos de ajuda</button>
+        <button class="side-link volunteer-only" data-tab="volunteers"><i class="ph ph-hand-heart"></i> Área voluntária</button>
+        <div class="side-spacer"></div>
+        <div class="sidebar-emergency"><i class="ph ph-first-aid-kit"></i><b>Precisa de emergência?</b><p>Ligue diretamente para os serviços oficiais.</p><a href="tel:193">Bombeiros 193</a><a href="tel:192">SAMU 192</a><a href="tel:199">Defesa Civil 199*</a></div>
+        <button class="side-link logout" id="logoutBtn"><i class="ph ph-sign-out"></i> Sair da conta</button>
+      </aside>
+
+      <div class="dashboard-main">
+        <header class="dash-header">
+          <div><span class="eyebrow">PAINEL DA COMUNIDADE</span><h1 id="welcomeTitle">Olá!</h1><p class="muted">Veja o que está acontecendo na rede de apoio.</p></div>
+          <div class="user-chip"><span class="avatar" id="userAvatar">?</span><span><b id="userName">Usuário</b><small id="userRole">Morador</small></span></div>
+        </header>
+
+        <section class="dash-tab active" id="tab-overview">
+          <div class="stats-grid">
+            <article class="stat-card"><span class="stat-icon blue"><i class="ph ph-clipboard-text"></i></span><div><small>Pedidos registrados</small><b id="statTotal">0</b></div></article>
+            <article class="stat-card"><span class="stat-icon amber"><i class="ph ph-hourglass-medium"></i></span><div><small>Aguardando atendimento</small><b id="statWaiting">0</b></div></article>
+            <article class="stat-card"><span class="stat-icon green"><i class="ph ph-check-circle"></i></span><div><small>Pedidos concluídos</small><b id="statDone">0</b></div></article>
+          </div>
+          <div class="dash-grid">
+            <section class="panel map-panel"><div class="panel-heading"><div><h2>Mapa de solicitações</h2><p>Localização dos pedidos registrados.</p></div><span class="panel-tag"><i class="ph ph-map-pin"></i> Santiago, RS</span></div><div id="overviewMap" class="map"></div><div class="map-legend"><span><i class="legend-dot red"></i> Recebida</span><span><i class="legend-dot amber-dot"></i> Em verificação</span><span><i class="legend-dot blue-dot"></i> Em atendimento</span><span><i class="legend-dot green-dot"></i> Concluída</span></div></section>
+            <section class="panel recent-panel"><div class="panel-heading"><div><h2>Pedidos recentes</h2><p>Últimas solicitações da comunidade.</p></div><button class="text-button" data-tab="requests">Ver todos</button></div><div id="recentRequests" class="request-list compact-list"></div></section>
+          </div>
+          <section class="quick-action"><div class="quick-icon"><i class="ph ph-megaphone"></i></div><div><b>Está precisando de apoio?</b><p>Registre sua situação para que voluntários possam avaliar como ajudar.</p></div><button class="btn btn-primary" data-tab="new-request">Criar solicitação <i class="ph ph-arrow-right"></i></button></section>
+        </section>
+
+        <section class="dash-tab" id="tab-new-request">
+          <div class="tab-title"><span class="eyebrow">NOVO PEDIDO</span><h2>Conte como podemos ajudar.</h2><p>Descreva a situação e marque no mapa o local afetado.</p></div>
+          <div class="panel request-form-panel">
+            <form id="requestForm">
+              <label class="field-title">1. Selecione a categoria do problema</label>
+              <div class="category-grid">
+                <label class="category-option"><input type="radio" name="category" value="Granizo" required><span><i class="ph ph-cloud-hail"></i><b>Granizo</b><small>Danos por pedras de gelo</small></span></label>
+                <label class="category-option"><input type="radio" name="category" value="Alagamento"><span><i class="ph ph-cloud-rain"></i><b>Alagamento</b><small>Água em casa ou terreno</small></span></label>
+                <label class="category-option"><input type="radio" name="category" value="Vendaval"><span><i class="ph ph-wind"></i><b>Vendaval</b><small>Vento e destelhamento</small></span></label>
+                <label class="category-option"><input type="radio" name="category" value="Danos estruturais"><span><i class="ph ph-house-line"></i><b>Danos estruturais</b><small>Problemas na construção</small></span></label>
+                <label class="category-option"><input type="radio" name="category" value="Mantimentos"><span><i class="ph ph-basket"></i><b>Mantimentos</b><small>Alimentos e itens básicos</small></span></label>
+                <label class="category-option"><input type="radio" name="category" value="Outro"><span><i class="ph ph-first-aid-kit"></i><b>Outro</b><small>Outra necessidade</small></span></label>
+              </div>
+              <label>2. Descreva o problema<textarea name="description" rows="4" placeholder="Conte o que aconteceu, quais danos ocorreram e de que tipo de ajuda precisa..." required minlength="10"></textarea></label>
+              <div class="form-row">
+                <label>Quantidade de pessoas afetadas<input name="people" type="number" min="1" value="1" required></label>
+                <label>Precisa de assistência especial?
+                  <select name="special"><option value="Não informado">Selecione</option><option>Sim</option><option>Não</option></select>
+                </label>
+              </div>
+              <label>3. Marque a localização no mapa <span class="optional">Clique no ponto aproximado do local afetado</span></label>
+              <div id="requestMap" class="map request-map"></div>
+              <p class="map-hint"><i class="ph ph-map-pin"></i> Clique no mapa para posicionar o marcador. Você pode arrastá-lo para ajustar.</p>
+              <input type="hidden" name="lat" id="requestLat"><input type="hidden" name="lng" id="requestLng">
+              <label class="check-line"><input type="checkbox" name="consent" required> Confirmo que as informações são verdadeiras e autorizo o uso dos dados para organizar este pedido.</label>
+              <button class="btn btn-primary btn-large" type="submit">Enviar solicitação <i class="ph ph-paper-plane-tilt"></i></button>
+            </form>
+          </div>
+        </section>
+
+        <section class="dash-tab" id="tab-requests">
+          <div class="tab-title tab-title-row"><div><span class="eyebrow">ACOMPANHAMENTO</span><h2>Pedidos de ajuda</h2><p>Consulte as solicitações registradas na plataforma.</p></div><button class="btn btn-primary" data-tab="new-request"><i class="ph ph-plus"></i> Novo pedido</button></div>
+          <div class="filter-row"><label class="search-box"><i class="ph ph-magnifying-glass"></i><input id="requestSearch" placeholder="Buscar por categoria ou descrição..."></label><select id="statusFilter"><option value="">Todos os status</option><option>Recebida</option><option>Em verificação</option><option>Em atendimento</option><option>Concluída</option></select></div>
+          <div id="allRequests" class="request-list"></div>
+        </section>
+
+        <section class="dash-tab" id="tab-volunteers">
+          <div class="tab-title"><span class="eyebrow">REDE DE APOIO</span><h2>Área dos voluntários</h2><p>Consulte os pedidos e atualize o andamento do atendimento.</p></div>
+          <div class="volunteer-notice"><i class="ph ph-info"></i><span>Ao assumir um pedido, mantenha o status atualizado para que a pessoa solicitante consiga acompanhar.</span></div>
+          <div id="volunteerRequests" class="request-list"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="footer-brand"><span class="brand-mark"><i class="ph ph-hands-clapping"></i></span><b>Santiago Solidária</b></div><span>Projeto demonstrativo de apoio comunitário · Santiago, RS</span><span>Não substitui os serviços oficiais de emergência.</span></footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>
