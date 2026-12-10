@@ -160,7 +160,8 @@ on("#requestForm","submit",e=>{
   const data=new FormData(e.currentTarget);const lat=Number(data.get("lat")),lng=Number(data.get("lng"));
   if(!lat||!lng){toast("Marque a localização no mapa antes de enviar.");return;}
   const selectedCategories=data.getAll("category");
-  if(!selectedCategories.length){toast("Selecione pelo menos uma categoria.");return;}\n  const item={id:Date.now(),userId:user.id,category:selectedCategories,description:String(data.get("description")).trim(),people:Number(data.get("people")),special:data.get("special"),lat,lng,status:"Recebida",createdAt:Date.now()};
+  if(!selectedCategories.length){toast("Selecione pelo menos uma categoria.");return;}
+  const item={id:Date.now(),userId:user.id,category:selectedCategories,description:String(data.get("description")).trim(),people:Number(data.get("people")),special:data.get("special"),lat,lng,status:"Recebida",createdAt:Date.now()};
   const list=requests();list.push(item);write(REQUESTS_KEY,list);e.currentTarget.reset();
   if(requestMarker){requestMap.removeLayer(requestMarker);requestMarker=null;}
   $("#requestLat").value="";$("#requestLng").value="";toast("Solicitação registrada!");showTab("requests");
