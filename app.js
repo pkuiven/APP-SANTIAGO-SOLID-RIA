@@ -76,10 +76,10 @@ function initOverviewMap(){
   overviewMap.eachLayer(layer=>{if(layer instanceof L.Marker)overviewMap.removeLayer(layer);});
   requests().forEach(r=>{
     if(typeof r.lat!=="number"||typeof r.lng!=="number")return;
-    L.marker([r.lat,r.lng],{icon:redLocationIcon()}).addTo(overviewMap).bindPopup(`<b>${categoryLabel(r.category)}</b><br>${esc(r.status)}<br>${esc(r.description.slice(0,100))}`);
+    L.marker([r.lat,r.lng],{icon:statusLocationIcon(r.status)}).addTo(overviewMap).bindPopup(`<b>${categoryLabel(r.category)}</b><br>${esc(r.status)}<br>${esc(r.description.slice(0,100))}`);
   });
 }
-function redLocationIcon(){return L.divIcon({className:"ss-marker-wrap",html:'<span class="ss-location-marker" aria-label="Localização marcada"></span>',iconSize:[26,26],iconAnchor:[13,13],popupAnchor:[0,-13]});}
+function statusLocationIcon(status){const state=statusClass(status);return L.divIcon({className:"ss-marker-wrap",html:`<span class="ss-location-marker ${state}" aria-label="Localização: ${esc(status||"Recebida")}"></span>`,iconSize:[26,26],iconAnchor:[13,13],popupAnchor:[0,-13]});}
 function addTiles(map){
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'}).addTo(map);
 }
