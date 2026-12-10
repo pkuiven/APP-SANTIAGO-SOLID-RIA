@@ -101,13 +101,27 @@ function emptyState(title,desc){return `<div class="empty-state"><i class="ph ph
 function requestCard(r,compact=false){
   const user=users().find(u=>u.id===r.userId);
   const status=r.status||"Recebida";
-  const isVolunteer=["voluntario","ambos"].includes(currentUser()?.role);
-  const canUpdate=isVolunteer;
-  return `<article class="request-item">
+  const me=currentUser();
+  const isVolunteer=["voluntario","ambos"].includes(me?.role);
+  const isOwner=me?.id===r.userId;
+  const isAcceptedByMe=Boolean(r.acceptedById&&r.acceptedById===me?.id);
+  const isAcceptedByOther=Boolean(r.acceptedById&&r.acceptedById!==me?.id);
+  const canAccept=isVolunteer&&!isOwner&&!r.acceptedById&&!["Concluída"].includes(status);
+  const canUpdate=isVolunteer&&isAcceptedByMe;
+  const volunteerLabel=r.acceptedBy||"um voluntário";
+  const actions=!compact?`<div class="request-actions">
+    <button class="mini-btn" onclick="focusRequest(${Number(r.id)})"><i class="ph ph-map-pin"></i> Ver no mapa</button>
+    ${canAccept?`<button class="btn btn-primary btn-accept" onclick="acceptRequest(${Number(r.id)})"><i class="ph ph-hand-heart"></i> Aceitar chamado</button>`:""}
+    ${canUpdate?`<label class="status-control">Atualizar andamento <select onchange="updateStatus(${Number(r.id)},this.value)"><option ${status==="Em atendimento"?"selected":""} value="Em atendimento">Em atendimento</option><option ${status==="Concluída"?"selected":""} value="Concluída">Concluir chamado</option></select></label>`:""}
+    ${isAcceptedByOther&&isVolunteer?`<span class="claimed-label"><i class="ph ph-user-check"></i> Em atendimento por ${esc(volunteerLabel)}</span>`:""}
+    ${isAcceptedByMe?`<span class="claimed-label mine"><i class="ph ph-check-circle"></i> Você está ajudando neste chamado</span>`:""}
+    ${isOwner&&r.acceptedBy?`<span class="claimed-label"><i class="ph ph-user-check"></i> Voluntário: ${esc(r.acceptedBy)}</span>`:""}
+  </div>`:"";
+  return `<article class="request-item ${status==="Concluída"?"request-completed":""}">
     <div class="request-top"><div class="request-category"><span class="request-icon"><i class="ph ph-${iconFor(r.category)}"></i></span><span><b>${categoryLabel(r.category)}</b><small>${esc(user?.name||"Usuário")} · ${fmtDate(r.createdAt)}</small></span></div><span class="status-pill ${statusClass(status)}">${esc(status)}</span></div>
     <p class="request-desc">${esc(r.description)}</p>
     <div class="request-meta"><span><i class="ph ph-users"></i>${esc(r.people)} pessoa(s)</span><span><i class="ph ph-map-pin"></i>${Number(r.lat).toFixed(4)}, ${Number(r.lng).toFixed(4)}</span><span><i class="ph ph-wheelchair"></i>Assistência: ${esc(r.special||"Não informado")}</span></div>
-    ${!compact?`<div class="request-actions"><button class="mini-btn" onclick="focusRequest(${Number(r.id)})"><i class="ph ph-map-pin"></i> Ver no mapa</button>${canUpdate?`<label style="font-size:10px;color:#718397">Atualizar status <select onchange="updateStatus(${Number(r.id)},this.value)"><option ${status==="Recebida"?"selected":""}>Recebida</option><option ${status==="Em verificação"?"selected":""}>Em verificação</option><option ${status==="Em atendimento"?"selected":""}>Em atendimento</option><option ${status==="Concluída"?"selected":""}>Concluída</option></select></label>`:""}</div>`:""}
+    ${actions}
   </article>`;
 }
 function renderRequests(){
@@ -117,19 +131,51 @@ function renderRequests(){
   $("#allRequests").innerHTML=list.length?list.map(r=>requestCard(r)).join(""):emptyState("Nenhum pedido encontrado","Tente mudar os filtros ou registre uma nova solicitação.");
 }
 function renderVolunteerRequests(){
-  const list=[...requests()].sort((a,b)=>({Recebida:0,"Em verificação":1,"Em atendimento":2,Concluída:3}[a.status]-({Recebida:0,"Em verificação":1,"Em atendimento":2,Concluída:3}[b.status])));
-  $("#volunteerRequests").innerHTML=list.length?list.map(r=>requestCard(r)).join(""):emptyState("Nenhuma solicitação disponível","Novos pedidos da comunidade aparecerão aqui.");
+  const me=currentUser();
+  if(!me||!["voluntario","ambos"].includes(me.role)){
+    $("#volunteerRequests").innerHTML=emptyState("Área exclusiva para voluntários","Entre com uma conta cadastrada como voluntário para aceitar chamados.");
+    return;
+  }
+  const order={"Recebida":0,"Em verificação":1,"Em atendimento":2,"Concluída":3};
+  const list=[...requests()].sort((a,b)=>(order[a.status]??0)-(order[b.status]??0)||b.createdAt-a.createdAt);
+  const available=list.filter(r=>!r.acceptedById&&r.userId!==me.id&&r.status!=="Concluída").length;
+  const mine=list.filter(r=>r.acceptedById===me.id&&r.status!=="Concluída").length;
+  $("#volunteerRequests").innerHTML=`<div class="volunteer-summary"><div><span class="summary-icon open"><i class="ph ph-hand-heart"></i></span><span><small>Disponíveis para ajudar</small><b>${available}</b></span></div><div><span class="summary-icon mine"><i class="ph ph-user-check"></i></span><span><small>Chamados assumidos por você</small><b>${mine}</b></span></div></div>`+(list.length?list.map(r=>requestCard(r)).join(""):emptyState("Nenhuma solicitação disponível","Quando novos pedidos forem publicados, eles aparecerão aqui."));
+}
+function acceptRequest(id){
+  const me=currentUser();
+  if(!me||!["voluntario","ambos"].includes(me.role)){toast("Entre com uma conta de voluntário para aceitar chamados.");return;}
+  const list=requests();
+  const item=list.find(r=>Number(r.id)===Number(id));
+  if(!item){toast("Este chamado não foi encontrado.");return;}
+  if(item.userId===me.id){toast("Você não pode aceitar seu próprio chamado.");return;}
+  if(item.acceptedById){toast(item.acceptedById===me.id?"Você já aceitou este chamado.":"Este chamado já foi assumido por outro voluntário.");renderVolunteerRequests();return;}
+  if(item.status==="Concluída"){toast("Este chamado já foi concluído.");return;}
+  item.status="Em atendimento";
+  item.acceptedById=me.id;
+  item.acceptedBy=me.name;
+  item.acceptedAt=Date.now();
+  item.updatedAt=Date.now();
+  item.updatedBy=me.name;
+  if(!write(REQUESTS_KEY,list))return;
+  toast("Chamado aceito! Obrigado por ajudar.");
+  renderVolunteerRequests();renderRequests();renderOverview();
 }
 function updateStatus(id,status){
-  const list=requests();const item=list.find(r=>r.id===id);if(!item)return;
-  item.status=status;item.updatedAt=Date.now();item.updatedBy=currentUser()?.name||"Voluntário";write(REQUESTS_KEY,list);
-  toast("Status atualizado.");renderVolunteerRequests();renderOverview();
+  const me=currentUser();
+  const list=requests();const item=list.find(r=>Number(r.id)===Number(id));if(!item)return;
+  if(!me||item.acceptedById!==me.id){toast("Somente o voluntário que aceitou pode atualizar este chamado.");renderVolunteerRequests();return;}
+  if(!["Em atendimento","Concluída"].includes(status)){toast("Etapa inválida.");return;}
+  item.status=status;item.updatedAt=Date.now();item.updatedBy=me.name;
+  if(!write(REQUESTS_KEY,list))return;
+  toast(status==="Concluída"?"Chamado concluído. Obrigado pela ajuda!":"Andamento atualizado.");
+  renderVolunteerRequests();renderRequests();renderOverview();
 }
 function focusRequest(id){
   const r=requests().find(x=>x.id===id);if(!r)return;
   showTab("overview");setTimeout(()=>{if(overviewMap){overviewMap.setView([r.lat,r.lng],16);L.popup().setLatLng([r.lat,r.lng]).setContent(`<b>${categoryLabel(r.category)}</b><br>${esc(r.status)}`).openOn(overviewMap);}},150);
 }
-window.updateStatus=updateStatus;window.focusRequest=focusRequest;
+window.updateStatus=updateStatus;window.acceptRequest=acceptRequest;window.focusRequest=focusRequest;
 
 document.addEventListener("click",e=>{
   const pageBtn=e.target.closest("[data-page]");if(pageBtn){e.preventDefault();showPage(pageBtn.dataset.page);return;}
