@@ -56,9 +56,22 @@ function setupDashboard(){
   $("#welcomeTitle").textContent=`Olá, ${user.name.split(" ")[0]}!`;
   $("#userName").textContent=user.name;
   $("#userRole").textContent=user.role==="voluntario"?"Voluntário":user.role==="ambos"?"Morador e voluntário":"Morador";
-  $("#userAvatar").textContent=user.name.trim().charAt(0).toUpperCase();
+  renderUserAvatar(user);
+
   $$(".volunteer-only").forEach(el=>el.style.display=["voluntario","ambos"].includes(user.role)?"flex":"none");
   renderOverview();
+}
+function renderUserAvatar(user){
+  const el=$("#userAvatar");if(!el)return;
+  el.replaceChildren();
+  if(user.avatar){
+    const img=document.createElement("img");
+    img.src=user.avatar;img.alt="Foto de perfil de "+user.name;
+    img.onerror=()=>{el.textContent=user.name.trim().charAt(0).toUpperCase();};
+    el.appendChild(img);
+  }else{
+    el.textContent=user.name.trim().charAt(0).toUpperCase();
+  }
 }
 function renderOverview(){
   const list=requests();
@@ -191,11 +204,38 @@ on("#registerForm","submit",async e=>{
   if(users().some(u=>u.name.toLowerCase()===name.toLowerCase())){toast("Já existe uma conta com esse nome.");return;}
   let avatar="";
   const file=data.get("avatar");
-  if(file&&file.size){if(file.size>500000){toast("A foto deve ter no máximo 500 KB.");return;}avatar=await fileToDataURL(file);}
+  if(file&&file.size){
+    if(!file.type.startsWith("image/")){toast("Escolha um arquivo de imagem.");return;}
+    if(file.size>5*1024*1024){toast("A foto deve ter até 5 MB.");return;}
+    try{avatar=await compressProfileImage(file);}catch(error){console.error(error);toast("Não foi possível carregar essa foto. Tente outra imagem.");return;}
+  }
   const user={id:Date.now(),name,street:data.get("street"),number:data.get("number"),neighborhood:data.get("neighborhood"),phone:data.get("phone"),password,role:data.get("role"),avatar};
-  const list=users();list.push(user);write(USERS_KEY,list);write(SESSION_KEY,{userId:user.id});form.reset();toast("Conta criada com sucesso!");showPage("dashboard");
+  const list=users();list.push(user);
+  if(!write(USERS_KEY,list))return;
+  write(SESSION_KEY,{userId:user.id});form.reset();toast("Conta criada com sucesso!");showPage("dashboard");
 });
-function fileToDataURL(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});}
+function compressProfileImage(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onerror=()=>reject(reader.error||new Error("Falha ao ler imagem"));
+    reader.onload=()=>{
+      const img=new Image();
+      img.onerror=()=>reject(new Error("Formato de imagem inválido"));
+      img.onload=()=>{
+        const canvas=document.createElement("canvas");
+        const size=320;const scale=Math.min(size/img.width,size/img.height,1);
+        canvas.width=Math.max(1,Math.round(img.width*scale));
+        canvas.height=Math.max(1,Math.round(img.height*scale));
+        const ctx=canvas.getContext("2d");
+        if(!ctx){reject(new Error("Canvas indisponível"));return;}
+        ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        resolve(canvas.toDataURL("image/jpeg",0.78));
+      };
+      img.src=reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
 on("#loginForm","submit",e=>{
   e.preventDefault();const data=new FormData(e.currentTarget);const name=String(data.get("name")).trim();const password=String(data.get("password"));
   const user=users().find(u=>u.name.toLowerCase()===name.toLowerCase()&&u.password===password);
