@@ -29,7 +29,8 @@ const requests = () => read(REQUESTS_KEY, []);
 const session = () => read(SESSION_KEY, null);
 const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const fmtDate = value => new Date(value).toLocaleString("pt-BR", {dateStyle:"short", timeStyle:"short"});
-const iconFor = category => { const first = Array.isArray(category) ? category[0] : category; return ({Granizo:"cloud-hail",Alagamento:"cloud-rain",Vendaval:"wind","Danos estruturais":"house-line",Mantimentos:"basket",Outro:"first-aid-kit"}[first] || "clipboard-text"); };\nconst categoryNames = category => (Array.isArray(category) ? category : [category]).filter(Boolean);\nconst categoryLabel = category => categoryNames(category).map(esc).join(", ");
+const iconFor = category => { const first = Array.isArray(category) ? category[0] : category; return ({Granizo:"cloud-hail",Alagamento:"cloud-rain",Vendaval:"wind","Danos estruturais":"house-line",Mantimentos:"basket",Outro:"first-aid-kit"}[first] || "clipboard-text"); };
+const categoryNames = category => (Array.isArray(category) ? category : [category]).filter(Boolean);\nconst categoryLabel = category => categoryNames(category).map(esc).join(", ");
 const statusClass = status => ({ "Recebida":"", "Em verificação":"verification", "Em atendimento":"attending", "Concluída":"done" }[status] || "");
 function toast(message){const el=$("#toast");if(!el){console.info(message);return;}el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3000);}
 function showPage(name){
@@ -77,7 +78,8 @@ function initOverviewMap(){
     L.marker([r.lat,r.lng],{icon:redLocationIcon()}).addTo(overviewMap).bindPopup(`<b>${categoryLabel(r.category)}</b><br>${esc(r.status)}<br>${esc(r.description.slice(0,100))}`);
   });
 }
-function redLocationIcon(){return L.divIcon({className:"ss-marker-wrap",html:'<span class="ss-location-marker" aria-label="Localização marcada"></span>',iconSize:[26,26],iconAnchor:[13,13],popupAnchor:[0,-13]});}\nfunction addTiles(map){
+function redLocationIcon(){return L.divIcon({className:"ss-marker-wrap",html:'<span class="ss-location-marker" aria-label="Localização marcada"></span>',iconSize:[26,26],iconAnchor:[13,13],popupAnchor:[0,-13]});}
+function addTiles(map){
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'}).addTo(map);
 }
 function initRequestMap(){
@@ -156,7 +158,8 @@ on("#requestForm","submit",e=>{
   e.preventDefault();const user=currentUser();if(!user){showPage("login");return;}
   const data=new FormData(e.currentTarget);const lat=Number(data.get("lat")),lng=Number(data.get("lng"));
   if(!lat||!lng){toast("Marque a localização no mapa antes de enviar.");return;}
-  const selectedCategories=data.getAll("category");\n  if(!selectedCategories.length){toast("Selecione pelo menos uma categoria.");return;}\n  const item={id:Date.now(),userId:user.id,category:selectedCategories,description:String(data.get("description")).trim(),people:Number(data.get("people")),special:data.get("special"),lat,lng,status:"Recebida",createdAt:Date.now()};
+  const selectedCategories=data.getAll("category");
+  if(!selectedCategories.length){toast("Selecione pelo menos uma categoria.");return;}\n  const item={id:Date.now(),userId:user.id,category:selectedCategories,description:String(data.get("description")).trim(),people:Number(data.get("people")),special:data.get("special"),lat,lng,status:"Recebida",createdAt:Date.now()};
   const list=requests();list.push(item);write(REQUESTS_KEY,list);e.currentTarget.reset();
   if(requestMarker){requestMap.removeLayer(requestMarker);requestMarker=null;}
   $("#requestLat").value="";$("#requestLng").value="";toast("Solicitação registrada!");showTab("requests");
