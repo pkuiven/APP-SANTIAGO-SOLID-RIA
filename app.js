@@ -30,7 +30,8 @@ const session = () => read(SESSION_KEY, null);
 const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const fmtDate = value => new Date(value).toLocaleString("pt-BR", {dateStyle:"short", timeStyle:"short"});
 const iconFor = category => { const first = Array.isArray(category) ? category[0] : category; return ({Granizo:"cloud-hail",Alagamento:"cloud-rain",Vendaval:"wind","Danos estruturais":"house-line",Mantimentos:"basket",Outro:"first-aid-kit"}[first] || "clipboard-text"); };
-const categoryNames = category => (Array.isArray(category) ? category : [category]).filter(Boolean);\nconst categoryLabel = category => categoryNames(category).map(esc).join(", ");
+const categoryNames = category => (Array.isArray(category) ? category : [category]).filter(Boolean);
+const categoryLabel = category => categoryNames(category).map(esc).join(", ");
 const statusClass = status => ({ "Recebida":"", "Em verificação":"verification", "Em atendimento":"attending", "Concluída":"done" }[status] || "");
 function toast(message){const el=$("#toast");if(!el){console.info(message);return;}el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3000);}
 function showPage(name){
