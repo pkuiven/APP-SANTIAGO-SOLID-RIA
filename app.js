@@ -75,6 +75,8 @@ function initOverviewMap(){
   setTimeout(()=>overviewMap.invalidateSize(),80);
   overviewMap.eachLayer(layer=>{if(layer instanceof L.Marker)overviewMap.removeLayer(layer);});
   requests().forEach(r=>{
+    // Chamados concluídos permanecem no histórico, mas não exibem mais sinalizador no mapa.
+    if(r.status==="Concluída")return;
     if(typeof r.lat!=="number"||typeof r.lng!=="number")return;
     L.marker([r.lat,r.lng],{icon:statusLocationIcon(r.status)}).addTo(overviewMap).bindPopup(`<b>${categoryLabel(r.category)}</b><br>${esc(r.status)}<br>${esc(r.description.slice(0,100))}`);
   });
