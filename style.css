@@ -25,6 +25,12 @@
 .ss-marker-wrap{background:transparent;border:0}
 .ss-location-marker{display:block;width:18px;height:18px;border:3px solid #fff;border-radius:50%;background:#e53935;box-shadow:0 2px 8px #7f1d1d88,0 0 0 5px #e5393530;position:relative}
 .ss-location-marker:after{content:"";position:absolute;inset:-8px;border:2px solid #e5393570;border-radius:50%}
+.ss-location-marker.verification{background:#f2a900;box-shadow:0 2px 8px #8a5a0088,0 0 0 5px #f2a90030}
+.ss-location-marker.verification:after{border-color:#f2a90070}
+.ss-location-marker.attending{background:#2785c7;box-shadow:0 2px 8px #15527d88,0 0 0 5px #2785c730}
+.ss-location-marker.attending:after{border-color:#2785c770}
+.ss-location-marker.done{background:#16a36a;box-shadow:0 2px 8px #075c3b88,0 0 0 5px #16a36a30}
+.ss-location-marker.done:after{border-color:#16a36a70}
 .map-hint{background:#f4f8fb;border:1px solid #e2ebf2;border-radius:8px;padding:9px 11px;margin:0;color:#526d84}
 @media(max-width:650px){.category-intro{align-items:flex-start;flex-direction:column;gap:4px}}
 
