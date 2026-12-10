@@ -172,14 +172,14 @@
           <div class="tab-title"><span class="eyebrow">NOVO PEDIDO</span><h2>Conte como podemos ajudar.</h2><p>Descreva a situação e marque no mapa o local afetado.</p></div>
           <div class="panel request-form-panel">
             <form id="requestForm">
-              <label class="field-title">1. Selecione a categoria do problema</label>
+              <div class="category-intro"><label class="field-title">1. Selecione as categorias do problema</label><span class="optional">Você pode marcar mais de uma opção.</span></div>
               <div class="category-grid">
-                <label class="category-option"><input type="radio" name="category" value="Granizo" required><span><i class="ph ph-cloud-hail"></i><b>Granizo</b><small>Danos por pedras de gelo</small></span></label>
-                <label class="category-option"><input type="radio" name="category" value="Alagamento"><span><i class="ph ph-cloud-rain"></i><b>Alagamento</b><small>Água em casa ou terreno</small></span></label>
-                <label class="category-option"><input type="radio" name="category" value="Vendaval"><span><i class="ph ph-wind"></i><b>Vendaval</b><small>Vento e destelhamento</small></span></label>
-                <label class="category-option"><input type="radio" name="category" value="Danos estruturais"><span><i class="ph ph-house-line"></i><b>Danos estruturais</b><small>Problemas na construção</small></span></label>
-                <label class="category-option"><input type="radio" name="category" value="Mantimentos"><span><i class="ph ph-basket"></i><b>Mantimentos</b><small>Alimentos e itens básicos</small></span></label>
-                <label class="category-option"><input type="radio" name="category" value="Outro"><span><i class="ph ph-first-aid-kit"></i><b>Outro</b><small>Outra necessidade</small></span></label>
+                <label class="category-option"><input type="checkbox" name="category" value="Granizo" required><span><i class="ph ph-cloud-hail"></i><b>Granizo</b><small>Danos por pedras de gelo</small></span></label>
+                <label class="category-option"><input type="checkbox" name="category" value="Alagamento"><span><i class="ph ph-cloud-rain"></i><b>Alagamento</b><small>Água em casa ou terreno</small></span></label>
+                <label class="category-option"><input type="checkbox" name="category" value="Vendaval"><span><i class="ph ph-wind"></i><b>Vendaval</b><small>Vento e destelhamento</small></span></label>
+                <label class="category-option"><input type="checkbox" name="category" value="Danos estruturais"><span><i class="ph ph-house-line"></i><b>Danos estruturais</b><small>Problemas na construção</small></span></label>
+                <label class="category-option"><input type="checkbox" name="category" value="Mantimentos"><span><i class="ph ph-basket"></i><b>Mantimentos</b><small>Alimentos e itens básicos</small></span></label>
+                <label class="category-option"><input type="checkbox" name="category" value="Outro"><span><i class="ph ph-first-aid-kit"></i><b>Outro</b><small>Outra necessidade</small></span></label>
               </div>
               <label>2. Descreva o problema<textarea name="description" rows="4" placeholder="Conte o que aconteceu, quais danos ocorreram e de que tipo de ajuda precisa..." required minlength="10"></textarea></label>
               <div class="form-row">
