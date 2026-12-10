@@ -27,3 +27,43 @@
 .ss-location-marker:after{content:"";position:absolute;inset:-8px;border:2px solid #e5393570;border-radius:50%}
 .map-hint{background:#f4f8fb;border:1px solid #e2ebf2;border-radius:8px;padding:9px 11px;margin:0;color:#526d84}
 @media(max-width:650px){.category-intro{align-items:flex-start;flex-direction:column;gap:4px}}
+
+/* Painel interno: hierarquia visual e fluxo de voluntariado */
+.dashboard-page.active{background:linear-gradient(135deg,#f4f8fc 0%,#edf3f8 100%)}
+.sidebar{box-shadow:8px 0 28px rgba(18,52,90,.035);z-index:3}
+.sidebar .brand{margin-bottom:8px}
+.side-link{transition:background .18s ease,color .18s ease,transform .18s ease}
+.side-link:hover{transform:translateX(2px)}
+.side-link.selected{font-weight:800;box-shadow:inset 3px 0 0 var(--blue)}
+.dashboard-main{max-width:1680px;width:100%;margin:0 auto;padding-top:40px;padding-bottom:55px}
+.dash-header{background:linear-gradient(115deg,#fff 0%,#f5faff 100%);border:1px solid #e0eaf2;border-radius:18px;padding:23px 25px;box-shadow:0 8px 28px rgba(18,52,90,.045)}
+.dash-header h1{font-size:30px;letter-spacing:-.8px}
+.user-chip{box-shadow:0 4px 14px rgba(18,52,90,.04)}
+.stat-card{padding:20px;border-radius:15px;box-shadow:0 5px 18px rgba(18,52,90,.035)}
+.stat-icon{width:48px;height:48px;border-radius:14px}
+.panel{border-radius:16px;box-shadow:0 6px 24px rgba(18,52,90,.035);padding:22px}
+.request-item{border-radius:14px;padding:17px 18px;box-shadow:0 4px 15px rgba(18,52,90,.025)}
+.request-item:hover{border-color:#c9dceb;box-shadow:0 8px 22px rgba(18,52,90,.06)}
+.request-category b{font-size:13px}
+.request-desc{font-size:12px;line-height:1.75}
+.request-meta{font-size:10px}
+.request-actions{gap:10px}
+.btn-accept{padding:9px 13px;font-size:11px;border-radius:8px}
+.status-control{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:700;color:#60778c}
+.status-control select{border:1px solid #cddce8;border-radius:8px;padding:8px 10px;background:#f8fbfd;color:#234765;font-weight:700}
+.claimed-label{display:inline-flex;align-items:center;gap:6px;padding:8px 10px;border-radius:8px;background:#fff4e2;color:#966319;font-size:10px;font-weight:800}
+.claimed-label.mine{background:#e8f5ed;color:#23764f}
+.volunteer-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.volunteer-summary>div{display:flex;align-items:center;gap:12px;padding:15px 17px;background:#fff;border:1px solid #e0e9f0;border-radius:13px;box-shadow:0 4px 15px rgba(18,52,90,.03)}
+.summary-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;font-size:21px}
+.summary-icon.open{background:#eaf2fa;color:#286fa8}
+.summary-icon.mine{background:#e8f5ed;color:#23764f}
+.volunteer-summary small,.volunteer-summary b{display:block}
+.volunteer-summary small{font-size:10px;color:#718397}
+.volunteer-summary b{font:800 22px Manrope;color:var(--navy);margin-top:2px}
+.volunteer-notice{border-radius:12px;padding:15px 17px;line-height:1.55}
+.volunteer-notice b{color:#2e5f88}
+.tab-title h2{letter-spacing:-.7px}
+.quick-action{border-radius:15px;padding:19px 21px}
+@media(max-width:900px){.dashboard-main{padding:25px 18px 40px}.dash-header{padding:18px}.volunteer-summary{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.dashboard-page.active{grid-template-columns:1fr}.sidebar{position:relative;height:auto;min-height:0;padding:12px 15px;display:grid;grid-template-columns:1fr 1fr;gap:4px}.sidebar .brand{grid-column:1/-1;padding:0 5px 8px}.side-label,.side-spacer,.sidebar-emergency{display:none}.side-link{font-size:10px;padding:10px 8px}.logout{margin:0}.dashboard-main{padding:16px 13px 35px}.dash-header{align-items:flex-start;gap:12px}.dash-header h1{font-size:23px}.user-chip{padding:6px}.user-chip>span:last-child{display:none}.stats-grid{gap:8px}.stat-card{padding:12px 9px;gap:8px}.stat-icon{width:34px;height:34px;font-size:18px}.stat-card small{font-size:9px}.stat-card b{font-size:20px}.volunteer-summary{grid-template-columns:1fr}.request-actions{align-items:stretch}.btn-accept{width:100%}.status-control{width:100%;justify-content:space-between}}
