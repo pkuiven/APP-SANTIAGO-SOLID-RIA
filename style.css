@@ -73,3 +73,24 @@
 .quick-action{border-radius:15px;padding:19px 21px}
 @media(max-width:900px){.dashboard-main{padding:25px 18px 40px}.dash-header{padding:18px}.volunteer-summary{grid-template-columns:1fr 1fr}}
 @media(max-width:650px){.dashboard-page.active{grid-template-columns:1fr}.sidebar{position:relative;height:auto;min-height:0;padding:12px 15px;display:grid;grid-template-columns:1fr 1fr;gap:4px}.sidebar .brand{grid-column:1/-1;padding:0 5px 8px}.side-label,.side-spacer,.sidebar-emergency{display:none}.side-link{font-size:10px;padding:10px 8px}.logout{margin:0}.dashboard-main{padding:16px 13px 35px}.dash-header{align-items:flex-start;gap:12px}.dash-header h1{font-size:23px}.user-chip{padding:6px}.user-chip>span:last-child{display:none}.stats-grid{gap:8px}.stat-card{padding:12px 9px;gap:8px}.stat-icon{width:34px;height:34px;font-size:18px}.stat-card small{font-size:9px}.stat-card b{font-size:20px}.volunteer-summary{grid-template-columns:1fr}.request-actions{align-items:stretch}.btn-accept{width:100%}.status-control{width:100%;justify-content:space-between}}
+
+/* Fundo solidário do painel: imagem decorativa atrás dos cartões, sem bloquear a interface. */
+.dashboard-page.active .dashboard-main{
+  position:relative;
+  background-color:#f5f8fb;
+  background-image:
+    linear-gradient(115deg,rgba(245,248,251,.94),rgba(245,248,251,.88)),
+    url("https://images.unsplash.com/photo-1531206715517-5c0ba140b2b8?auto=format&fit=crop&w=1800&q=80");
+  background-size:cover;
+  background-position:center;
+  background-attachment:fixed;
+}
+.dashboard-page.active .panel,
+.dashboard-page.active .stat-card,
+.dashboard-page.active .request-item,
+.dashboard-page.active .empty-state{
+  box-shadow:0 8px 28px rgba(18,52,90,.07);
+}
+@media(max-width:650px){
+  .dashboard-page.active .dashboard-main{background-attachment:scroll;background-position:center top}
+}
